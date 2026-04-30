@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: pm-max-web
+    runtime: python
+    plan: starter
+    buildCommand: pip install -e .
+    startCommand: pm-max-web
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: PM_MAX_ENV
+        value: production
+      - key: PM_MAX_AUTH_MODE
+        value: supabase
+      - key: PM_MAX_STORAGE_BACKEND
+        value: supabase
+      - key: PM_MAX_STATIC_CACHE_SECONDS
+        value: "86400"
+      - key: PM_MAX_PUBLIC_BASE_URL
+        sync: false
+      - key: PM_MAX_SUPABASE_URL
+        sync: false
+      - key: PM_MAX_SUPABASE_ANON_KEY
+        sync: false
+      - key: PM_MAX_SUPABASE_SECRET_KEY
+        sync: false
+      - key: PM_MAX_SUPABASE_JWT_SECRET
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false

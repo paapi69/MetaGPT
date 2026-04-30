@@ -1,19 +1,25 @@
 # PM Max Design
 
 Date: 2026-04-24
-Status: Draft for review
+Status: Approved direction, aligned with dedicated frontend/backend specs
 
 ## Overview
 
-PM Max is a clarification-first orchestration layer on top of MetaGPT for turning rough product ideas into implementation-ready handoff packs. The primary user is the solo founder. Internal product teams are the secondary user. The product should behave like a strong product lead that asks the right questions before generating anything, then uses specialized MetaGPT roles behind the scenes to produce consistent downstream artifacts.
+PM Max is a clarification-first orchestration layer on top of MetaGPT for turning rough product ideas into implementation-ready handoff packs. The primary user is the solo founder. Internal product teams are the secondary user. The product should behave like a strong product lead that asks the right questions before generating anything, then uses specialized backend roles to produce consistent downstream artifacts.
 
 The core promise is:
 
 > Bring a fuzzy idea. Leave with build-ready scope.
 
+This master spec is the high-level product source of truth. Detailed implementation guidance now lives in:
+
+1. [PM Max Frontend Design](2026-04-27-pm-max-frontend-design.md)
+2. [PM Max Backend Design](2026-04-27-pm-max-backend-design.md)
+3. [PM Max MVP Implementation Plan](../plans/2026-04-24-pm-max-mvp.md)
+
 ## Product Concept
 
-PM Max should act as one accountable product surface with many backend specialists. The user interacts with PM Max as the conductor. Behind the scenes, specialized roles such as Product Manager, Architect, Project Manager, and QA-oriented contributors can be invoked to generate or review artifacts. The UX should remain artifact-centric rather than chat-centric. Chat drives clarification and review loops, but durable value lives in structured deliverables that can be reviewed, revised, approved, and exported.
+PM Max should act as one accountable product surface with many backend specialists. The user interacts with PM Max as the conductor. Behind the scenes, specialized roles such as Product Manager, Architect, Project Manager, and QA-oriented contributors can be invoked to generate or review artifacts. The UX is artifact-centric rather than chat-centric. Chat drives clarification and review loops, but durable value lives in structured deliverables that can be reviewed, revised, approved, and exported.
 
 The primary output of a successful run is a builder handoff pack containing:
 
@@ -27,7 +33,7 @@ The primary output of a successful run is a builder handoff pack containing:
 
 ## Interaction Model And Agent Visibility
 
-PM Max should present one primary interface and one accountable voice, while still exposing specialist work clearly. The user should not need to manage separate conversations with multiple agents. Instead, specialist work should appear through artifact attribution, workflow state, and activity history.
+PM Max should present one primary interface and one accountable voice, while still exposing specialist work clearly. The user should not need to manage separate conversations with multiple agents. Instead, specialist work should appear through artifact attribution, workflow state, activity history, and approval transitions.
 
 Visible UX elements should include:
 
@@ -50,11 +56,11 @@ The user can start from either:
 1. A plain-English prompt
 2. A partially structured brief
 
-PM Max should normalize this into an internal brief object containing the current understanding of users, problems, outcomes, constraints, assumptions, and open questions.
+PM Max normalizes this into an internal brief object containing the current understanding of users, problems, outcomes, constraints, assumptions, and open questions.
 
 ### Stage 2: Clarification
 
-Before generating final artifacts, PM Max should run a clarification interview using a hybrid question model:
+Before generating final artifacts, PM Max runs a clarification interview using a hybrid question model:
 
 1. A fixed PM spine covering user, problem, value, scope, workflow, constraints, and success criteria
 2. Adaptive branching based on idea type, risk level, missing information, and research needs
@@ -63,9 +69,9 @@ The objective is not maximum question count. The objective is enough clarity to 
 
 ### Stage 3: Research
 
-Research is an in-scope autonomous capability, not a mandatory ritual. PM Max should decide whether external research is needed based on uncertainty, novelty, competitive pressure, and whether outside facts materially affect product definition or handoff quality.
+Research is an in-scope autonomous capability, not a mandatory ritual. PM Max decides whether external research is needed based on uncertainty, novelty, competitive pressure, and whether outside facts materially affect product definition or handoff quality.
 
-Three research modes should exist:
+Three research modes exist:
 
 1. No research
 2. Light validation scan
@@ -83,7 +89,7 @@ PM Max should explain when research is triggered, why it was triggered, and how 
 
 ### Stage 4: Synthesis
 
-Once enough clarity exists, PM Max should synthesize a structured product definition covering:
+Once enough clarity exists, PM Max synthesizes a structured product definition covering:
 
 1. Problem framing
 2. Target user
@@ -97,11 +103,11 @@ Once enough clarity exists, PM Max should synthesize a structured product defini
 
 ### Stage 5: Specialist Generation
 
-After synthesis is approved, PM Max should orchestrate specialist roles to produce the implementation-ready handoff pack. The artifact board should display the outputs and their provenance.
+After synthesis is approved, PM Max orchestrates specialist roles to produce the implementation-ready handoff pack. The artifact board displays the outputs and their provenance.
 
 ### Stage 6: Review And Export
 
-The user should review artifacts at controlled checkpoints:
+The user reviews artifacts at controlled checkpoints:
 
 1. Clarification complete
 2. Product definition approved
@@ -110,11 +116,11 @@ The user should review artifacts at controlled checkpoints:
 
 ## Clarification Gate Logic
 
-PM Max should not generate the final handoff pack until minimum clarification quality is reached. This should be implemented as a readiness gate rather than a subjective judgment.
+PM Max should not generate the final handoff pack until minimum clarification quality is reached. This is implemented as a readiness gate rather than a subjective judgment.
 
 ### Clarification Readiness Dimensions
 
-Each dimension should be scored as:
+Each dimension is scored as:
 
 1. `0` = missing or too vague
 2. `1` = usable but weak
@@ -191,17 +197,26 @@ Each artifact should support:
 4. Export readiness
 5. Cross-links to related artifacts
 
-## Artifact Storage, Rendering, And Export Model
+## Locked Frontend Direction
 
-Artifacts should use a dual-layer model. Internally, each artifact should be stored as a canonical structured document with typed fields for goals, requirements, decisions, criteria, risks, attribution, status, and version. Externally, artifacts should be rendered as clean user-facing documents, with Markdown as the primary export and interchange format.
+Frontend detail is specified in the dedicated frontend spec. At the product level, the locked UI decisions are:
 
-The structured model should remain mostly invisible to non-technical users. The workspace should feel like a document-centric product, not a schema editor. Technical metadata should surface only when it improves clarity, traceability, or trust.
+1. The visual direction is an artifact command center adapted from the approved Behance references
+2. The default home is `Current Run`, not a standalone dashboard landing page
+3. The center canvas uses a hybrid thread-to-doc morph, starting clarification-first and progressively shifting toward structured artifact review
+4. Artifact editing in MVP is `review + revise prompts`, not full inline document editing
+5. Responsive priority is desktop-first, tablet-good, with simplified mobile review behavior
+6. The approved numbered component map is the concrete frontend target:
+   `Workspace Shell`, `Run Status Strip`, `Intelligence Rail`, `Artifact Cards`, `Pre-Export Review`, `Typography Mood`, `Mini KPI Cards`, `Readiness Widget`, `Risk Matrix`, and premium dark `Surface Styling`
 
-This model gives PM Max:
+## Locked Backend Direction
 
-1. Structured source of truth for orchestration and validation
-2. Document-style UX for usability
-3. Markdown-first export for portability and downstream LLM use
+Backend detail is specified in the dedicated backend spec. At the product level, the locked implementation decisions are:
+
+1. PM Max ships as a product extension inside `metagpt/ext/pm_max`
+2. MetaGPT remains the orchestration substrate, while PM Max owns product workflows, schemas, store, adapters, and web delivery
+3. Canonical structured artifacts are the source of truth; Markdown is the primary export/interchange format
+4. Product-specific MetaGPT integration is concentrated in PM Max adapters rather than scattered across core folders
 
 ## System Architecture
 

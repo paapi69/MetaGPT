@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PM Max</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-grotesk@400,500,600,700&display=swap" />
+    <link rel="stylesheet" href="/static/app.css" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <div class="page-backdrop" aria-hidden="true"></div>
+    <div class="page-glow page-glow-a" aria-hidden="true"></div>
+    <div class="page-glow page-glow-b" aria-hidden="true"></div>
+
+    <section class="auth-gate" id="auth-gate" hidden aria-labelledby="auth-title">
+      <form class="auth-card" id="login-form">
+        <p class="eyebrow">Supabase Auth</p>
+        <h2 id="auth-title">Sign in to PM Max</h2>
+        <p class="auth-copy">Use your PM Max workspace account to load private runs.</p>
+        <label class="auth-field">
+          <span>Email</span>
+          <input id="login-email" name="email" type="email" autocomplete="email" required />
+        </label>
+        <label class="auth-field">
+          <span>Password</span>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+        </label>
+        <button class="primary-button" id="login-button" type="submit">Sign In</button>
+        <p class="auth-status" id="auth-status" role="status"></p>
+      </form>
+    </section>
+
+    <div class="workspace-shell" data-shell="workspace">
+      <aside class="left-rail" data-panel="left-rail">
+        <div class="brand-mark">
+          <span class="brand-glyph">PM</span>
+        </div>
+        <nav class="rail-nav" aria-label="Primary">
+          <button class="rail-icon active" type="button" aria-label="Current Run">
+            <span></span>
+          </button>
+          <button class="rail-icon" type="button" aria-label="Artifacts">
+            <span></span>
+          </button>
+          <button class="rail-icon" type="button" aria-label="Runs">
+            <span></span>
+          </button>
+          <button class="rail-icon" type="button" aria-label="Exports">
+            <span></span>
+          </button>
+          <button class="rail-icon" type="button" aria-label="Settings">
+            <span></span>
+          </button>
+        </nav>
+        <div class="rail-footer">
+          <span class="status-dot"></span>
+          <p>Current Run</p>
+        </div>
+      </aside>
+
+      <main class="command-deck">
+        <header class="status-strip" data-panel="status-strip">
+          <div class="status-copy">
+            <p class="eyebrow">PM Max / Control Tower</p>
+            <h1>Current Run</h1>
+            <p class="status-summary" id="run-empty-state">
+              No active run yet. Paste a fuzzy product idea and PM Max will shape it into a build-ready handoff.
+            </p>
+          </div>
+          <div class="metric-strip" id="status-strip"></div>
+          <div class="chrome-actions">
+            <span class="chrome-pill"></span>
+            <span class="chrome-pill"></span>
+            <span class="chrome-avatar"></span>
+            <button class="ghost-button logout-button" id="logout-button" type="button" hidden>Sign Out</button>
+          </div>
+          <button class="drawer-toggle" id="intelligence-drawer-toggle" type="button" aria-expanded="true">
+            Intelligence
+          </button>
+        </header>
+
+        <div class="mobile-stage-bar" id="mobile-stage-bar">
+          <span>Intake</span>
+          <strong>Pending</strong>
+        </div>
+
+        <div class="inline-error-panel" id="inline-error-panel" hidden></div>
+
+        <section class="hero-grid" data-panel="center-canvas">
+          <section class="control-tower surface-card">
+            <div class="surface-header">
+              <div>
+                <p class="eyebrow">Workspace Shell</p>
+                <h2>PM Max Command Center</h2>
+              </div>
+              <div class="surface-tabs">
+                <span class="surface-tab active">Overview</span>
+                <span class="surface-tab">Clarification</span>
+                <span class="surface-tab">Generation</span>
+                <span class="surface-tab">More</span>
+              </div>
+            </div>
+
+            <div class="tower-layout">
+              <aside class="tower-sidebar">
+                <div class="sidebar-block">
+                  <p class="section-title">Quick Actions</p>
+                  <div class="quick-actions">
+                    <span class="quick-orb cyan"></span>
+                    <span class="quick-orb indigo"></span>
+                    <span class="quick-orb lime"></span>
+                    <span class="quick-orb violet"></span>
+                  </div>
+                </div>
+
+                <div class="sidebar-block">
+                  <p class="section-title">Prompt Intake</p>
+                  <textarea
+                    id="idea-input"
+                    rows="4"
+                    placeholder="Paste fuzzy idea, users, pain, workflow, and desired outcome."
+                  ></textarea>
+                  <div class="intake-actions">
+                    <button class="primary-button" id="start-run-button" type="button">Start Clarification</button>
+                    <button class="ghost-button" id="structured-brief-button" type="button">Structured Brief</button>
+                  </div>
+                </div>
+
+                <div class="sidebar-block sidebar-chart">
+                  <p class="section-title">Readiness Drift</p>
+                  <div class="micro-chart">
+                    <span class="chart-line"></span>
+                  </div>
+                </div>
+
+                <div class="sidebar-block mission-list">
+                  <p class="section-title">Open Threads</p>
+                  <article class="mission-card active">
+                    <h3>Founder Brief</h3>
+                    <p>Target user and outcome still weak.</p>
+                  </article>
+                  <article class="mission-card">
+                    <h3>Research Trigger</h3>
+                    <p id="research-state">Pending run intake.</p>
+                  </article>
+                  <article class="mission-card">
+                    <h3>Decision Log</h3>
+                    <p>Awaiting first clarification pass.</p>
+                  </article>
+                </div>
+              </aside>
+
+              <div class="mission-stack">
+                <div class="mission-map mission-canvas" id="workspace-canvas" data-workspace-mode="intake">
+                  <div class="map-toolbar">
+                    <span class="map-filter active">Current Run</span>
+                    <span class="map-filter">Clarification</span>
+                    <span class="map-filter">Research</span>
+                    <span class="map-filter">Review</span>
+                  </div>
+
+                  <div class="clarification-workspace" id="clarification-workspace">
+                    <div class="clarification-prompt">
+                      <p class="eyebrow">Clarification</p>
+                      <h3 id="clarification-question">Who is this for?</h3>
+                      <p id="clarification-why">Clarifies user so PM Max can safely pass the synthesis gate.</p>
+                    </div>
+                    <div class="clarification-columns">
+                      <section>
+                        <p class="section-title">Answer Thread</p>
+                        <div class="answer-thread" id="clarification-answer-thread">
+                          <article>No answers captured yet.</article>
+                        </div>
+                      </section>
+                      <section>
+                        <p class="section-title">Evolving Brief</p>
+                        <ul class="signal-list compact" id="brief-summary-list">
+                          <li>Initial idea will appear after intake.</li>
+                        </ul>
+                      </section>
+                    </div>
+                  </div>
+
+                  <div class="synthesis-workspace" id="synthesis-workspace">
+                    <div class="synthesis-header">
+                      <p class="eyebrow">Synthesis</p>
+                      <h3>Product Definition</h3>
+                      <button class="primary-button" id="generate-artifacts-button" type="button">Generate Artifacts</button>
+                    </div>
+                    <div class="synthesis-columns">
+                      <section>
+                        <p class="section-title">Definition Sections</p>
+                        <div class="synthesis-list" id="synthesis-definition-list">
+                          <article>Clarification answers will become structured product definition sections.</article>
+                        </div>
+                      </section>
+                      <section>
+                        <p class="section-title">Unresolved Gaps</p>
+                        <ul class="signal-list compact" id="synthesis-gap-list">
+                          <li>Gate gaps will appear after clarification.</li>
+                        </ul>
+                        <p class="section-title">Research Notes</p>
+                        <ul class="signal-list compact" id="synthesis-research-list">
+                          <li>Research notes will appear when available.</li>
+                        </ul>
+                      </section>
+                    </div>
+                  </div>
+
+                  <div class="artifact-review-workspace" id="artifact-review-workspace">
+                    <div class="synthesis-header">
+                      <p class="eyebrow">Artifact Review</p>
+                      <h3>Generated Artifact Set</h3>
+                      <span class="surface-tab active" id="artifact-review-summary">0 artifacts ready</span>
+                    </div>
+                    <div class="synthesis-columns">
+                      <section>
+                        <p class="section-title">Review Queue</p>
+                        <div class="synthesis-list" id="artifact-review-list">
+                          <article>Generated artifacts will appear here for review.</article>
+                        </div>
+                      </section>
+                      <section>
+                        <p class="section-title">Next Action</p>
+                        <ul class="signal-list compact">
+                          <li>Review each artifact before approval.</li>
+                          <li>Use revise prompts for weak sections.</li>
+                          <li>Export unlocks after approval gates pass.</li>
+                        </ul>
+                      </section>
+                    </div>
+                  </div>
+
+                  <div class="map-label map-label-main">Current Run</div>
+                  <div class="map-label map-label-brief">Structured Brief</div>
+                  <div class="map-label map-label-prd">PRD</div>
+                  <div class="map-label map-label-arch">Architecture</div>
+                  <div class="map-label map-label-exec">Execution</div>
+                  <div class="map-label map-label-qa">QA</div>
+                  <div class="map-label map-label-log">Decision Log</div>
+
+                  <span class="map-node node-a"></span>
+                  <span class="map-node node-b"></span>
+                  <span class="map-node node-c"></span>
+                  <span class="map-node node-d"></span>
+                  <span class="map-node node-e"></span>
+                  <span class="map-node node-f"></span>
+                  <span class="map-node node-g"></span>
+                  <span class="map-node node-h"></span>
+                  <span class="map-node node-i"></span>
+                  <span class="map-node node-j"></span>
+                  <span class="map-node node-k"></span>
+                  <span class="map-node node-l"></span>
+                  <span class="map-node node-m"></span>
+                  <span class="map-node node-n"></span>
+
+                  <div class="route route-a"></div>
+                  <div class="route route-b"></div>
+                  <div class="route route-c"></div>
+                </div>
+
+                <div class="timeline-strip">
+                  <div class="timeline-header">
+                    <p class="section-title">Run Stages</p>
+                    <span id="timeline-readiness">10/14 ready</span>
+                  </div>
+                  <div class="timeline-bars">
+                    <div class="timeline-row">
+                      <span>Intake</span>
+                      <div class="bar-track"><span class="bar-fill fill-a"></span></div>
+                    </div>
+                    <div class="timeline-row">
+                      <span>Clarification</span>
+                      <div class="bar-track"><span class="bar-fill fill-b"></span></div>
+                    </div>
+                    <div class="timeline-row">
+                      <span>Research</span>
+                      <div class="bar-track"><span class="bar-fill fill-c"></span></div>
+                    </div>
+                    <div class="timeline-row">
+                      <span>Review</span>
+                      <div class="bar-track"><span class="bar-fill fill-d"></span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <aside class="intelligence-rail surface-card" data-panel="intelligence-rail">
+            <div class="rail-block">
+              <p class="eyebrow">Readiness</p>
+              <div class="readiness-widget">
+                <div class="readiness-ring">
+                  <span id="readiness-score">10/14</span>
+                </div>
+                <p id="readiness-summary">Passable once user, problem, and outcome stop drifting.</p>
+              </div>
+            </div>
+
+            <div class="rail-block">
+              <p class="section-title">Blocking Unknowns</p>
+              <ul class="signal-list" id="blocker-list">
+                <li>User segment still soft</li>
+                <li>Scope boundary not locked</li>
+                <li>Research need unconfirmed</li>
+              </ul>
+            </div>
+
+            <div class="rail-block">
+              <p class="section-title">Assumptions</p>
+              <ul class="signal-list compact" id="assumption-list">
+                <li>Desktop-first workspace</li>
+                <li>Artifacts center workflow</li>
+                <li>Clarification gate before generation</li>
+              </ul>
+            </div>
+
+            <div class="rail-block">
+              <p class="section-title">Dependency Warnings</p>
+              <ul class="signal-list compact" id="dependency-warning-list">
+                <li>No dependency warnings yet</li>
+              </ul>
+            </div>
+
+            <div class="rail-block">
+              <p class="section-title">Specialist Activity</p>
+              <div class="activity-stack" id="activity-stack">
+                <div class="activity-item"><span></span> Conductor waiting for intake</div>
+                <div class="activity-item"><span></span> PM adapter offline</div>
+                <div class="activity-item"><span></span> Architect idle</div>
+              </div>
+            </div>
+
+            <div class="rail-block rail-chart">
+              <p class="section-title">Export Pressure</p>
+              <div class="bar-cluster">
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+            </div>
+          </aside>
+        </section>
+
+        <section class="artifact-band" id="artifact-band" data-panel="artifact-cards">
+          <article class="artifact-card surface-card">
+            <div class="artifact-head">
+              <p class="eyebrow">Artifact Card</p>
+              <span class="artifact-status violet">Brief</span>
+            </div>
+            <h3>Founder Brief</h3>
+            <p>Problem framing, user signal, outcome, constraints, and open risks.</p>
+            <ul class="artifact-meta">
+              <li>Version 1</li>
+              <li>Needs review</li>
+              <li>2 blockers</li>
+            </ul>
+          </article>
+
+          <article class="artifact-card surface-card">
+            <div class="artifact-head">
+              <p class="eyebrow">Artifact Card</p>
+              <span class="artifact-status cyan">PRD</span>
+            </div>
+            <h3>Product Definition</h3>
+            <p>Outcome hierarchy, workflows, acceptance criteria, and boundary control.</p>
+            <ul class="artifact-meta">
+              <li>PM attribution</li>
+              <li>Draft</li>
+              <li>Pending gate</li>
+            </ul>
+          </article>
+
+          <article class="artifact-card surface-card">
+            <div class="artifact-head">
+              <p class="eyebrow">Artifact Card</p>
+              <span class="artifact-status lime">Decision Log</span>
+            </div>
+            <h3>Decision Log</h3>
+            <p>Captured assumptions, open questions, and why changes ripple downstream.</p>
+            <ul class="artifact-meta">
+              <li>Linked to review</li>
+              <li>1 warning</li>
+              <li>Export included</li>
+            </ul>
+          </article>
+        </section>
+
+        <section class="artifact-board surface-card" id="artifact-board-view" data-panel="artifact-board">
+          <div class="surface-header">
+            <div>
+              <p class="eyebrow">Artifacts</p>
+              <h2>Artifact Board</h2>
+            </div>
+            <div class="artifact-filters" aria-label="Artifact filters">
+              <select id="artifact-filter-kind" aria-label="Filter artifact kind">
+                <option value="all">All kinds</option>
+              </select>
+              <select id="artifact-filter-status" aria-label="Filter artifact status">
+                <option value="all">All statuses</option>
+              </select>
+              <button class="ghost-button" id="artifact-filter-blocked" type="button" aria-pressed="false">Blocked</button>
+            </div>
+          </div>
+
+          <div class="artifact-board-layout">
+            <div class="artifact-board-groups" id="artifact-board-groups">
+              <article class="artifact-board-empty">Generate artifacts to populate the board.</article>
+            </div>
+
+            <aside class="artifact-detail-view" id="artifact-detail-view">
+              <p class="eyebrow">Detail View</p>
+              <h3 id="artifact-detail-title">No artifact selected</h3>
+              <ul class="artifact-detail-meta" id="artifact-detail-meta">
+                <li>Awaiting generated artifact.</li>
+              </ul>
+              <div class="artifact-detail-warning" id="artifact-detail-warning">No dependency warnings.</div>
+              <div class="artifact-detail-body" id="artifact-detail-body">
+                <article>Artifact sections will appear here for review.</article>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="lower-grid">
+          <section class="pre-export-review surface-card" data-panel="pre-export-review">
+            <div class="surface-header">
+              <div>
+                <p class="eyebrow">Pre-Export Review</p>
+                <h2>Final Bundle Review</h2>
+              </div>
+              <div class="surface-tabs">
+                <span class="surface-tab active">Overview</span>
+                <span class="surface-tab">Approvals</span>
+                <span class="surface-tab">Export</span>
+              </div>
+            </div>
+
+            <div class="review-topline">
+              <div class="review-chip">
+                <span>Required Artifacts</span>
+                <strong id="export-required-count">0/0</strong>
+              </div>
+              <div class="review-chip">
+                <span>Approved</span>
+                <strong id="export-approved-count">0/0</strong>
+              </div>
+              <div class="review-chip">
+                <span>Blockers</span>
+                <strong id="export-blocker-count">0</strong>
+              </div>
+              <div class="review-chip">
+                <span>Export State</span>
+                <strong id="export-state-label">Blocked</strong>
+              </div>
+            </div>
+
+            <div class="review-grid">
+              <aside class="review-alerts">
+                <p class="section-title">Alerts</p>
+                <div id="export-alert-list">
+                  <article class="alert-card danger">
+                    <h3>Artifacts pending</h3>
+                    <p>Approve review artifacts before export.</p>
+                  </article>
+                </div>
+              </aside>
+
+              <div class="review-details">
+                <p class="section-title">Recommendation Details</p>
+                <div class="recommendation-stack" id="export-included-list">
+                  <article class="recommendation-card">
+                    <h3>No bundle yet</h3>
+                    <p>Generated artifacts will appear in this export list.</p>
+                  </article>
+                </div>
+                <button class="primary-button export-button" id="export-button" type="button" disabled>Export Handoff Pack</button>
+
+                <div class="review-map">
+                  <div class="review-map-label">Dependency Graph</div>
+                  <div class="review-route route-a"></div>
+                  <div class="review-route route-b"></div>
+                  <span class="review-node rn-a"></span>
+                  <span class="review-node rn-b"></span>
+                  <span class="review-node rn-c"></span>
+                  <span class="review-node rn-d"></span>
+                  <span class="review-node rn-e"></span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div class="side-cluster">
+            <section class="mini-kpi surface-card">
+              <p class="eyebrow">Mini KPI Cards</p>
+              <div class="kpi-grid" id="kpi-grid">
+                <div class="kpi-card">
+                  <span>Artifacts</span>
+                  <strong>07</strong>
+                </div>
+                <div class="kpi-card">
+                  <span>Approved</span>
+                  <strong>04</strong>
+                </div>
+                <div class="kpi-card">
+                  <span>Blockers</span>
+                  <strong>03</strong>
+                </div>
+                <div class="kpi-card">
+                  <span>Research</span>
+                  <strong>01</strong>
+                </div>
+              </div>
+            </section>
+
+            <section class="risk-matrix surface-card" data-panel="risk-matrix">
+              <p class="eyebrow">Risk Matrix</p>
+              <div class="matrix-grid">
+                <div class="matrix-card">
+                  <h3>Unresolved Dimensions</h3>
+                  <div class="matrix-icons" id="unresolved-dimension-matrix">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                  </div>
+                </div>
+                <div class="matrix-card">
+                  <h3>Dependency Health</h3>
+                  <div class="matrix-icons inverse" id="dependency-health-matrix">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="mobile-review-sheet" id="mobile-review-sheet" aria-label="Mobile review summary">
+          <div>
+            <span>Readiness</span>
+            <strong id="mobile-review-readiness">Pending</strong>
+          </div>
+          <div>
+            <span>Blockers</span>
+            <strong id="mobile-review-blockers">0</strong>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
