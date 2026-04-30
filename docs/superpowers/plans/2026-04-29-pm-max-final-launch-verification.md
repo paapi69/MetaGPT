@@ -77,11 +77,30 @@ Required before first real users:
 
 ## Render Deployment Status
 
-Status: pending.
+Status: blocked on deployed service response.
+
+Deployment URL:
+
+```text
+https://pm-max.onrender.com
+```
+
+Latest deployed smoke attempt on 2026-04-30:
+
+```text
+/health timed out after 120 seconds
+/ timed out after 120 seconds
+curl -I /health timed out after 30 seconds with 0 bytes received
+```
+
+Follow-up fix prepared:
+
+- Render blueprint now pins `PYTHON_VERSION=3.11.11` because the repo declares `python_requires=">=3.9, <3.12"`.
+- Redeploy the service from the latest `codex/pm-max-saas-mvp` branch before retrying `/health`.
 
 Remaining external checks:
 
-- Deploy PM Max to Render with backend-only secrets configured in the service environment.
+- Redeploy PM Max to Render with backend-only secrets configured in the service environment.
 - Verify deployed `/health`.
 - Verify deployed shell load.
 - Verify Supabase Auth login against the deployed URL.

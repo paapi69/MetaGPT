@@ -44,6 +44,7 @@ def test_render_blueprint_defines_pm_max_web_service():
     assert service["startCommand"] == "pm-max-web"
     assert "pip install -e ." in service["buildCommand"]
     assert {
+        "PYTHON_VERSION",
         "PM_MAX_ENV",
         "PM_MAX_AUTH_MODE",
         "PM_MAX_STORAGE_BACKEND",
@@ -53,6 +54,7 @@ def test_render_blueprint_defines_pm_max_web_service():
         "PM_MAX_SUPABASE_JWT_SECRET",
         "OPENAI_API_KEY",
     }.issubset(env_keys)
+    assert next(item for item in service["envVars"] if item["key"] == "PYTHON_VERSION")["value"].startswith("3.11.")
 
 
 def test_env_template_documents_required_secrets_without_real_secret_values():

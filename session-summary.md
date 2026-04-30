@@ -507,3 +507,14 @@ Final launch verification batch:
    `node --check metagpt/ext/pm_max/web/static/app.js` exited `0`
 7. Graphify updated:
    `8042 nodes`, `24055 edges`
+
+Render smoke attempt batch:
+
+1. User provided deployed URL:
+   `https://pm-max.onrender.com`
+2. Deployed smoke attempt failed because the service did not return HTTP:
+   `/health` timed out after 120 seconds, `/` timed out after 120 seconds, and `curl -I /health` timed out after 30 seconds with 0 bytes received
+3. Render packaging fix prepared:
+   `render.yaml` now pins `PYTHON_VERSION=3.11.11`, matching this repo's `<3.12` Python requirement
+4. Operator/developer and deploy-and-smoke docs now list the required `PYTHON_VERSION`
+5. `Ticket 18.3` deployed browser/health gates remain open until Render is redeployed from the latest branch and `/health` returns successfully

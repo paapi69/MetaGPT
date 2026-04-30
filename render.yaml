@@ -8,6 +8,8 @@ services:
     healthCheckPath: /health
     autoDeploy: false
     envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
       - key: PM_MAX_ENV
         value: production
       - key: PM_MAX_AUTH_MODE

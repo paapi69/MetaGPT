@@ -84,6 +84,7 @@ Core Render settings:
 
 Required production environment variables:
 
+- `PYTHON_VERSION=3.11.11`
 - `PM_MAX_ENV=production`
 - `PM_MAX_PUBLIC_BASE_URL=https://<render-service>.onrender.com`
 - `PM_MAX_AUTH_MODE=supabase`

@@ -37,6 +37,7 @@ recursive-include metagpt/ext/pm_max/web/static *.html *.js *.css *.json
 
 Required app configuration:
 
+- `PYTHON_VERSION=3.11.11`
 - `PM_MAX_ENV=production`
 - `PM_MAX_PUBLIC_BASE_URL=https://<render-service>.onrender.com`
 - `PM_MAX_AUTH_MODE=supabase`
