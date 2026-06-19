@@ -116,6 +116,8 @@ setup(
     entry_points={
         "console_scripts": [
             "metagpt=metagpt.software_company:app",
+            "pm-max=metagpt.ext.pm_max:main",
+            "pm-max-web=metagpt.ext.pm_max.web.server:main",
         ],
     },
     include_package_data=True,
